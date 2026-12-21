@@ -8,6 +8,20 @@ This project started with a personal motivation: creating a learning tool to hel
 
 ---
 
+## Why Tutupelan?
+
+The name **Tutupelan** has a little story behind it.
+
+It is a playful take on the word *TOEFL*, which is commonly pronounced as "toefel" in Indonesia. In Sundanese, the letter **F** is sometimes pronounced as **P**, making the pronunciation closer to "toepel."
+
+There's another bit of inspiration from Sundanese wordplay: repeating the first syllable of a word to create playful expressions, such as *momobilan* (playing with toy cars), *momotoran* (playing with toy motorcycles), or *mamasakan* (playing at cooking).
+
+Combining these ideas gave us **Tutupelan** — a name that sounds familiar, feels playful, and carries a little piece of Sundanese identity.
+
+Although the name is playful, the purpose behind the project is genuine: making English learning and TOEFL ITP preparation more accessible, starting with someone close to me and hopefully reaching many more learners along the way.
+
+---
+
 ## Project Overview
 
 TOEFL ITP Learning & Simulation aims to combine two important learning experiences:
