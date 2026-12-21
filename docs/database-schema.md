@@ -244,7 +244,7 @@ Purpose: Records each practice session, Section Test, and Full Test.
 {
   "attemptId": "ATT-20261221-001",
   "mode": "practice",
-  "section": "structure",
+  "section": "structure-written-expression",
   "testSetId": null,
   "status": "completed",
   "startedAt": "2026-12-21T10:00:00Z",
@@ -435,7 +435,7 @@ This prevents duplicate response records even if multiple save operations occur.
 
 **Object store:** `results`
 
-Purpose: Stores the finalized performance summary for an attempt.
+Purpose: Stores completion information and, when available, the performance summary for an attempt.
 
 Each completed attempt should produce exactly one result record.
 
@@ -449,17 +449,52 @@ Each completed attempt should produce exactly one result record.
 | `section` | String/null | Yes | Selected section, if applicable |
 | `completedAt` | String | Yes | Completion timestamp |
 | `durationSeconds` | Number | Yes | Actual elapsed duration |
-| `correctCount` | Number | Yes | Correct responses |
-| `incorrectCount` | Number | Yes | Incorrect responses |
+| `answeredCount` | Number | Yes | Questions with a selected answer |
 | `unansweredCount` | Number | Yes | Unanswered questions |
 | `totalQuestions` | Number | Yes | Total questions |
-| `rawScore` | Number | Yes | Number of correct answers |
-| `accuracy` | Number | Yes | Correct / total × 100 |
-| `attemptedAccuracy` | Number | Yes | Correct / attempted × 100 |
+| `scoringStatus` | String | Yes | `pending` or `scored` |
+| `correctCount` | Number/null | Yes | Correct responses; `null` while scoring is pending |
+| `incorrectCount` | Number/null | Yes | Incorrect responses; `null` while scoring is pending |
+| `rawScore` | Number/null | Yes | Correct-answer count; `null` while scoring is pending |
+| `accuracy` | Number/null | Yes | Correct / total × 100; `null` while scoring is pending |
+| `attemptedAccuracy` | Number/null | Yes | Correct / answered × 100; null while pending or when no questions were answered |
 | `sectionResults` | Array | Yes | Section-level performance |
 | `topicResults` | Array | Yes | Topic-level performance |
 | `scoreType` | String | Yes | Identifies the scoring basis |
-| `schemaVersion` | Number | Yes | Result record version |
+| `schemaVersion` | Number | Yes | Result record schema version; new records use version 2 |
+
+### Completion-only Results
+
+A practice attempt can be completed before answer evaluation is implemented. Its final result
+records completion and response counts without claiming a score:
+
+```json
+{
+  "resultId": "RES-ATT-20261221-001",
+  "attemptId": "ATT-20261221-001",
+  "mode": "practice",
+  "section": "structure-written-expression",
+  "completedAt": "2026-12-21T10:12:30Z",
+  "durationSeconds": 750,
+  "answeredCount": 1,
+  "unansweredCount": 1,
+  "totalQuestions": 2,
+  "scoringStatus": "pending",
+  "correctCount": null,
+  "incorrectCount": null,
+  "rawScore": null,
+  "accuracy": null,
+  "attemptedAccuracy": null,
+  "sectionResults": [],
+  "topicResults": [],
+  "scoreType": "raw",
+  "schemaVersion": 2
+}
+```
+
+Pending score fields are unknown, not zero. Consumers must check `scoringStatus` and must never
+interpret a `null` score as zero. `scoreType: "raw"` identifies the scoring basis intended when
+scoring becomes available; it does not mean that a pending result has a raw score.
 
 ### Example
 
@@ -468,19 +503,21 @@ Each completed attempt should produce exactly one result record.
   "resultId": "RES-ATT-20261221-001",
   "attemptId": "ATT-20261221-001",
   "mode": "practice",
-  "section": "structure",
+  "section": "structure-written-expression",
   "completedAt": "2026-12-21T10:12:30Z",
   "durationSeconds": 750,
+  "answeredCount": 1,
   "correctCount": 1,
   "incorrectCount": 0,
   "unansweredCount": 1,
   "totalQuestions": 2,
+  "scoringStatus": "scored",
   "rawScore": 1,
   "accuracy": 50,
   "attemptedAccuracy": 100,
   "sectionResults": [
     {
-      "section": "structure",
+      "section": "structure-written-expression",
       "correctCount": 1,
       "incorrectCount": 0,
       "unansweredCount": 1,
@@ -500,21 +537,29 @@ Each completed attempt should produce exactly one result record.
     }
   ],
   "scoreType": "raw",
-  "schemaVersion": 1
+  "schemaVersion": 2
 }
 ```
+
+The result record schema is versioned independently from the IndexedDB database version. Existing
+version 1 result records remain unchanged; new completion-only and scored result records use version
+2.
 
 The example uses two questions for illustration only.
 
 ### Result Rules
 
-1. Results are created when an attempt is finalized.
+1. A result is created atomically when an attempt is finalized.
 2. An attempt must not generate duplicate final results.
 3. Results must be based on the responses and question snapshots associated with that attempt.
-4. Raw scores must remain separate from any future scaled-score estimates.
-5. Historical results must not change when the current question bank is updated.
-6. Accuracy must use the total question count as its denominator.
-7. Attempted accuracy must use only answered questions as its denominator.
+4. A completion-only result uses `scoringStatus: "pending"` and stores `null` for correctness counts,
+   raw score, and accuracy. Its answered, unanswered, and total counts remain accurate.
+5. When scoring is later introduced, update the existing pending result in place and set
+   `scoringStatus: "scored"`; do not create a second result.
+6. Raw scores must remain separate from any future scaled-score estimates.
+7. Historical results must not change when the current question bank is updated.
+8. Accuracy must use the total question count as its denominator.
+9. Attempted accuracy must use only answered questions as its denominator.
 
 If no questions were answered, attempted accuracy should be stored as null rather than dividing by zero.
 
@@ -1303,6 +1348,8 @@ The following rules are mandatory:
 10. Historical question content must remain unchanged.
 11. Database operations involving related records must use appropriate transactions.
 12. Failed persistence operations must never be silently treated as successful.
+13. New attempts begin in `in-progress`; normal attempt and response updates are rejected after completion.
+14. Practice completion writes its final result and changes the attempt to `completed` in one transaction.
 
 Where IndexedDB cannot enforce a relationship directly, repository and service validation must enforce it.
 

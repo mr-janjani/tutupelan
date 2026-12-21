@@ -7,10 +7,12 @@ describe('DashboardPage', () => {
     practiceHref: '#/practice',
   });
 
-  it('links the learning actions to their planned pages', () => {
+  it('distinguishes available practice from planned test simulation', () => {
     expect(dashboard).toContain('href="#/full-test"');
     expect(dashboard).toContain('href="#/practice"');
     expect(dashboard).toContain('View what is planned');
+    expect(dashboard).toContain('Start a practice session');
+    expect(dashboard).toContain('status-pill--success');
   });
 
   it('shows all learning categories without inventing performance values', () => {

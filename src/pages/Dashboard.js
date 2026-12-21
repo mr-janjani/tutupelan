@@ -40,7 +40,7 @@ export function DashboardPage({ fullTestHref, practiceHref }) {
           <span class="welcome-panel__eyebrow"><span class="welcome-panel__dot"></span> YOUR LEARNING SPACE</span>
           <h2 id="welcome-heading">Your next step starts here.</h2>
           <p>A calm place to build English skills and prepare for TOEFL ITP Level 1, one step at a time.</p>
-          <span class="welcome-panel__note">This is an initial UI shell. Learning features are not active yet.</span>
+          <span class="welcome-panel__note">Practice Center is ready for flexible learning. Full Test Simulation is coming soon.</span>
         </div>
         <div class="welcome-panel__decoration" aria-hidden="true">
           <span class="welcome-orbit welcome-orbit--one"></span>
@@ -71,6 +71,8 @@ export function DashboardPage({ fullTestHref, practiceHref }) {
             icon: 'practice',
             tone: 'teal',
             href: practiceHref,
+            statusLabel: 'Available',
+            availabilityLabel: 'Start a practice session',
           })}
         </div>
       </section>

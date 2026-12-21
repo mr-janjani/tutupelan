@@ -17,7 +17,7 @@ function renderNavigationItem(item, currentRoute) {
       <a class="nav-link${active ? ' nav-link--active' : ''}" href="#${item.route}"${active ? ' aria-current="page"' : ''} aria-label="${item.label}">
         ${Icon({ name: item.icon })}
         <span class="nav-link__label">${item.label}</span>
-        ${item.route === ROUTES.dashboard ? '' : '<span class="nav-link__status">Later</span>'}
+        ${[ROUTES.dashboard, ROUTES.practice].includes(item.route) ? '' : '<span class="nav-link__status">Later</span>'}
       </a>
     </li>
   `;

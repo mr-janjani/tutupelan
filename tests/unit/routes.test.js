@@ -34,6 +34,14 @@ describe('resolveRoute', () => {
     });
   });
 
+  it('resolves practice session URLs with their attempt IDs', () => {
+    expect(resolveRoute('/practice/session/ATT-PRACTICE-001')).toMatchObject({
+      path: ROUTES.practice,
+      title: 'Practice Session',
+      mount: expect.any(Function),
+    });
+  });
+
   it('allows the examination preview only in development', () => {
     expect(resolveRoute(ROUTES.examPreview, { isDevelopment: true }).path).toBe(ROUTES.examPreview);
     expect(resolveRoute(ROUTES.examPreview)).toMatchObject({

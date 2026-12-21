@@ -341,6 +341,12 @@ to validate set composition, calculate readiness, and prepare questions in manif
 `QuestionSnapshotService.js` captures approved question content and resolved shared resources, then
 persists the complete ordered set through snapshot and attempt repositories.
 
+`PracticeEngine.js` selects unique questions from the approved question service using validated
+practice filters. `PracticeSessionService.js` creates practice attempts, coordinates immutable
+snapshots, persists answer/flag/navigation changes, and resumes in-progress sessions. It uses the
+existing repositories and creates a completion-only result atomically with practice completion.
+The `ResultsRepository` can later update that pending result in place when scoring is introduced.
+
 ## 4.2 AttemptService.js
 
 Responsibilities:
@@ -361,7 +367,8 @@ Responsibilities:
 
 - Retrieve responses.
 - Coordinate score calculation.
-- Save completed results.
+- Save a final result atomically with attempt completion.
+- Populate a pending result in place when scoring is introduced.
 - Retrieve historical results.
 - Prepare data for answer review.
 
@@ -502,6 +509,10 @@ class AttemptRepository {
 These are interface examples, not instructions to implement empty methods.
 
 Repositories should expose asynchronous methods and should not return raw IndexedDB transaction objects to UI components.
+
+Normal attempt updates and response writes are restricted to in-progress attempts. Practice
+completion and its pending result are committed in one `ResultsRepository` transaction; completed
+attempts cannot be resumed or changed through the practice workflow.
 
 ## 5.4 Data Integrity
 

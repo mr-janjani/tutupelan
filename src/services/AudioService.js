@@ -74,6 +74,15 @@ export function createAudioService(audioGroups, { baseUrl = '/' } = {}) {
     audioGroupsById.set(audioGroup.audioGroupId, audioGroup);
   }
 
+  function getAudioAssetUrlForFile(audioFile) {
+    validateAudioFile({ audioFile, audioGroupId: 'snapshot' });
+    const encodedPath = audioFile
+      .split('/')
+      .map((pathPart) => encodeURIComponent(pathPart))
+      .join('/');
+    return `${assetBaseUrl}${encodedPath}`;
+  }
+
   return Object.freeze({
     getAllAudioGroups() {
       return [...audioGroupsById.values()];
@@ -87,11 +96,8 @@ export function createAudioService(audioGroups, { baseUrl = '/' } = {}) {
         return null;
       }
 
-      const encodedPath = audioGroup.audioFile
-        .split('/')
-        .map((pathPart) => encodeURIComponent(pathPart))
-        .join('/');
-      return `${assetBaseUrl}${encodedPath}`;
+      return getAudioAssetUrlForFile(audioGroup.audioFile);
     },
+    getAudioAssetUrlForFile,
   });
 }

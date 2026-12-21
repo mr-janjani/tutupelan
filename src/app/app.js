@@ -6,6 +6,7 @@ const isDevelopment = import.meta.env.DEV;
 
 export function createApp(rootElement) {
   const menuQuery = window.matchMedia('(max-width: 48rem)');
+  let routeCleanup;
 
   function syncSidebarState() {
     const layout = rootElement.querySelector('.app-layout');
@@ -26,10 +27,13 @@ export function createApp(rootElement) {
   }
 
   function render(route) {
+    routeCleanup?.();
+    routeCleanup = undefined;
     document.title = route.documentTitle;
 
     if (route.standalone) {
       rootElement.innerHTML = route.renderPage();
+      routeCleanup = route.mount?.(rootElement);
       return;
     }
 
@@ -49,6 +53,7 @@ export function createApp(rootElement) {
       </div>
     `;
     syncSidebarState();
+    routeCleanup = route.mount?.(rootElement.querySelector('#main-content'));
   }
 
   function closeSidebar({ restoreFocus = false } = {}) {

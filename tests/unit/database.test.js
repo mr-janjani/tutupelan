@@ -31,7 +31,7 @@ function createAttempt(attemptId = 'ATT-TEST-001', overrides = {}) {
   return {
     attemptId,
     mode: 'practice',
-    section: 'structure',
+    section: 'structure-written-expression',
     testSetId: null,
     status: 'in-progress',
     startedAt: timestamp,
@@ -71,9 +71,11 @@ function createResult(resultId = 'RES-TEST-001', overrides = {}) {
     resultId,
     attemptId: 'ATT-TEST-001',
     mode: 'practice',
-    section: 'structure',
+    section: 'structure-written-expression',
     completedAt: '2026-12-21T10:05:00.000Z',
     durationSeconds: 300,
+    answeredCount: 1,
+    scoringStatus: 'scored',
     correctCount: 1,
     incorrectCount: 0,
     unansweredCount: 0,
@@ -84,7 +86,7 @@ function createResult(resultId = 'RES-TEST-001', overrides = {}) {
     sectionResults: [],
     topicResults: [],
     scoreType: 'raw',
-    schemaVersion: 1,
+    schemaVersion: 2,
     ...overrides,
   };
 }
@@ -168,6 +170,9 @@ describe('IndexedDB database service', () => {
     const attempt = createAttempt();
 
     await attempts.create(attempt);
+    expect(() =>
+      attempts.create({ ...attempt, attemptId: 'ATT-COMPLETED', status: 'completed' }),
+    ).toThrow('New attempts must begin in progress.');
     expect(await attempts.getById(attempt.attemptId)).toEqual(attempt);
     expect(await attempts.getByMode('practice')).toEqual([attempt]);
     expect(await attempts.getByStatus('in-progress')).toEqual([attempt]);
@@ -175,8 +180,10 @@ describe('IndexedDB database service', () => {
     expect(await attempts.getRecent({ status: 'in-progress' })).toEqual([attempt]);
     expect(await attempts.getById('missing-attempt')).toBeNull();
 
-    await attempts.update(attempt.attemptId, { status: 'completed' });
-    expect((await attempts.getById(attempt.attemptId)).status).toBe('completed');
+    await attempts.update(attempt.attemptId, { currentQuestionIndex: 0 });
+    await expect(attempts.update(attempt.attemptId, { status: 'completed' })).rejects.toMatchObject(
+      { code: 'completion-requires-result' },
+    );
     await expect(attempts.update('missing-attempt', { status: 'completed' })).rejects.toMatchObject(
       {
         code: 'record-not-found',
@@ -188,7 +195,7 @@ describe('IndexedDB database service', () => {
     databaseServices.add(reopenedService);
     expect(await createAttemptRepository(reopenedService).getById(attempt.attemptId)).toEqual({
       ...attempt,
-      status: 'completed',
+      currentQuestionIndex: 0,
     });
   });
 
@@ -228,12 +235,20 @@ describe('IndexedDB database service', () => {
     await attempts.create(createAttempt());
 
     const response = createResponse();
-    const result = createResult();
     const snapshot = createSnapshot();
     await responses.create(response);
-    await results.create(result);
     await snapshots.create(snapshot);
 
+    await service.runTransaction(['attempts'], 'readwrite', async (transaction) => {
+      const attempt = await transaction.objectStore('attempts').get('ATT-TEST-001');
+      await transaction.objectStore('attempts').put({
+        ...attempt,
+        status: 'completed',
+        completedAt: '2026-12-21T10:05:00.000Z',
+      });
+    });
+    const result = createResult();
+    await results.create(result);
     expect(await results.getByAttemptId(result.attemptId)).toEqual(result);
     expect(
       await results.getByModeAndDateRange(

@@ -1,5 +1,7 @@
 import { DashboardPage } from '../pages/Dashboard.js';
 import { ExamPreviewPage } from '../pages/ExamPreview.js';
+import { mountPracticeCenter, PracticeCenterPage } from '../pages/PracticeCenter.js';
+import { mountPracticeSession, PracticeSessionPage } from '../pages/PracticeSession.js';
 import { NotFoundPage, PlaceholderPage } from '../pages/PlaceholderPage.js';
 
 const APPLICATION_NAME = 'TOEFL ITP Learning & Simulation';
@@ -12,6 +14,7 @@ export const ROUTES = Object.freeze({
   history: '/history',
   settings: '/settings',
   examPreview: '/exam-preview',
+  practiceSession: '/practice/session',
 });
 
 function createRoute({
@@ -19,6 +22,7 @@ function createRoute({
   title,
   description,
   renderPage,
+  mount,
   standalone = false,
   developmentOnly = false,
 }) {
@@ -28,6 +32,7 @@ function createRoute({
     description,
     documentTitle: `${title} | ${APPLICATION_NAME}`,
     renderPage,
+    mount,
     standalone,
     developmentOnly,
   });
@@ -61,14 +66,8 @@ export const routeDefinitions = Object.freeze({
     path: ROUTES.practice,
     title: 'Practice Center',
     description: 'Build skills through focused learning sessions',
-    renderPage: () =>
-      PlaceholderPage({
-        introduction:
-          'Choose topic-based, random, weakness-based, or custom practice when learning sessions are available.',
-        emptyTitle: 'Practice sessions are coming soon',
-        emptyDescription:
-          'Question practice, answer feedback, and explanations are not implemented yet.',
-      }),
+    renderPage: PracticeCenterPage,
+    mount: mountPracticeCenter,
   }),
   [ROUTES.progress]: createRoute({
     path: ROUTES.progress,
@@ -137,6 +136,25 @@ export function parseHashRoute(hash) {
 
 export function resolveRoute(path, { isDevelopment = false } = {}) {
   const normalizedPath = normalizePath(path);
+  const practiceSessionMatch = normalizedPath.match(/^\/practice\/session\/([^/]+)$/);
+  if (practiceSessionMatch) {
+    let attemptId;
+    try {
+      attemptId = decodeURIComponent(practiceSessionMatch[1]);
+    } catch {
+      return notFoundRoute;
+    }
+    if (!attemptId) {
+      return notFoundRoute;
+    }
+    return createRoute({
+      path: ROUTES.practice,
+      title: 'Practice Session',
+      description: 'A flexible learning session',
+      renderPage: PracticeSessionPage,
+      mount: (element) => mountPracticeSession(element, attemptId),
+    });
+  }
   const route =
     normalizedPath === '/' ? routeDefinitions[ROUTES.dashboard] : routeDefinitions[normalizedPath];
 

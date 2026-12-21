@@ -1,10 +1,11 @@
 import { databaseService } from '../DatabaseService.js';
+import { DatabaseError } from '../DatabaseError.js';
 import {
   createRecord,
   getAllRecords,
   getRecord,
   getRecordsByIndex,
-  updateRecord,
+  validateRecord,
 } from './RepositorySupport.js';
 
 const STORE = 'attempts';
@@ -14,6 +15,11 @@ const RELATED_STORES = ['attempts', 'responses', 'results', 'questionSnapshots']
 export function createAttemptRepository(database = databaseService) {
   return Object.freeze({
     create(attempt) {
+      if (attempt?.status !== 'in-progress') {
+        throw new DatabaseError('New attempts must begin in progress.', {
+          code: 'invalid-attempt-status',
+        });
+      }
       return createRecord(database, STORE, KEY, attempt);
     },
     getById(attemptId) {
@@ -47,8 +53,45 @@ export function createAttemptRepository(database = databaseService) {
         .reverse()
         .slice(0, limit);
     },
-    update(attemptId, updates) {
-      return updateRecord(database, STORE, KEY, attemptId, updates);
+    async update(attemptId, updates) {
+      if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+        throw new DatabaseError('Attempt updates must be an object.', { code: 'invalid-record' });
+      }
+      if (Object.hasOwn(updates, KEY) && updates[KEY] !== attemptId) {
+        throw new DatabaseError(`${KEY} cannot be changed when updating an attempt.`, {
+          code: 'immutable-primary-key',
+        });
+      }
+      return database.runTransaction(
+        [STORE],
+        'readwrite',
+        async (transaction) => {
+          const store = transaction.objectStore(STORE);
+          const existing = await store.get(attemptId);
+          if (!existing) {
+            throw new DatabaseError(`Attempt record ${attemptId} does not exist.`, {
+              code: 'record-not-found',
+            });
+          }
+          if (existing.status !== 'in-progress') {
+            throw new DatabaseError(
+              `Attempt ${attemptId} is ${existing.status} and cannot be modified.`,
+              { code: 'immutable-attempt' },
+            );
+          }
+          if (updates.status === 'completed') {
+            throw new DatabaseError(
+              'Complete an attempt through its transactional result operation.',
+              { code: 'completion-requires-result' },
+            );
+          }
+          const updated = { ...existing, ...updates, [KEY]: attemptId };
+          validateRecord(updated, KEY, STORE);
+          await store.put(updated);
+          return updated;
+        },
+        `update attempt ${attemptId}`,
+      );
     },
     delete(attemptId) {
       return database.runTransaction(

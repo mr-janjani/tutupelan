@@ -590,9 +590,13 @@ describe('historical question snapshots', () => {
 
   it('rejects snapshot creation for completed attempts and missing shared content', async () => {
     const { questionService } = createFixtureQuestionService();
-    const { attempts, snapshots } = createDatabase();
+    const { service: database, attempts, snapshots } = createDatabase();
     const service = createSnapshotService(questionService, attempts, snapshots);
-    await attempts.create(createAttempt('ATT-COMPLETED-001', ['LIS-TEST-001'], 'completed'));
+    await database.runTransaction(['attempts'], 'readwrite', (transaction) =>
+      transaction
+        .objectStore('attempts')
+        .add(createAttempt('ATT-COMPLETED-001', ['LIS-TEST-001'], 'completed')),
+    );
     await expect(service.createForAttempt('ATT-COMPLETED-001')).rejects.toMatchObject({
       code: 'immutable-attempt',
     });

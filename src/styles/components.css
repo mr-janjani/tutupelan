@@ -272,6 +272,11 @@ a.nav-link--active {
   background: var(--color-warning-surface);
 }
 
+.status-pill--success {
+  color: var(--color-success);
+  background: var(--color-success-surface);
+}
+
 .status-pill--quiet {
   color: var(--color-text-muted);
   background: var(--color-surface-subtle);
