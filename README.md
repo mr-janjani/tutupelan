@@ -19,7 +19,7 @@ The application is designed primarily for students and independent English learn
 
 It prioritizes learning and continuous improvement rather than simply producing a test score.
 
-**Project status:** Planning and specification completed; implementation not yet started.
+**Project status:** Phase 1 foundation initialized; application features are not implemented yet.
 
 ## Planned Features
 
@@ -128,13 +128,13 @@ This means data will not automatically synchronize across different devices or b
 
 ## Getting Started
 
-The application is currently in the planning and specification stage. The following instructions describe the intended development setup once the initial application foundation has been implemented.
+The application foundation is now set up for local development. Product features will be implemented in later project phases.
 
 ### Prerequisites
 
 Install:
 
-- [Node.js](https://nodejs.org/) — use a supported LTS release.
+- [Node.js](https://nodejs.org/) — use a version supported by the `engines` field in `package.json`.
 - [npm](https://www.npmjs.com/) — included with Node.js.
 - [Git](https://git-scm.com/).
 - [Visual Studio Code](https://code.visualstudio.com/).
@@ -144,16 +144,14 @@ GitHub Copilot is recommended as a development assistant, but it is not required
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/toefl-itp-simulation.git
-cd toefl-itp-simulation
+git clone https://github.com/mr-janjani/tutupelan.git
+cd tutupelan
 ```
-
-Replace `YOUR_USERNAME` with the appropriate GitHub username or organization.
 
 ### 2. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 3. Start the development server
@@ -174,13 +172,30 @@ http://localhost:5173/
 npm run build
 ```
 
+To preview the production build locally:
+
+```bash
+npm run preview
+```
+
 ### 5. Run tests
 
 ```bash
 npm run test
 ```
 
-Additional validation commands will be available as the corresponding project modules are implemented.
+### 6. Run code quality checks
+
+```bash
+npm run lint
+npm run format:check
+```
+
+To format the application source and configuration files:
+
+```bash
+npm run format
+```
 
 For the development process and repository conventions, see `docs/development-workflow.md`.
 

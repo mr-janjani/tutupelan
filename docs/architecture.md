@@ -156,7 +156,7 @@ Create modules when their responsibilities become necessary.
 
 ## 3.1 Presentation Layer
 
-**Directory:** `src/pages/`, `src/components/`, `src/router/`
+**Directories:** `src/pages/`, `src/components/`, `src/router/`
 
 Responsible for:
 
@@ -211,7 +211,7 @@ A component may manage its own temporary presentation state, but persistent appl
 
 ## 3.2 Application Layer
 
-**Recommended directory:** `src/controllers/` or `src/application/`
+**Directory:** `src/app/`
 
 This layer coordinates workflows between pages, business logic, and services.
 
@@ -239,7 +239,7 @@ Controllers should not independently implement business rules that belong in eng
 
 ## 3.3 Business Logic Layer
 
-**Directory:** `src/engines/`
+**Directory:** `src/domain/`
 
 This layer contains the core educational and examination logic.
 

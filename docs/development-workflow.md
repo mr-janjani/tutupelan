@@ -147,11 +147,11 @@ toefl-itp-simulation/
 │
 ├── src/
 │   ├── main.js
-│   ├── App.js
+│   ├── app/
 │   ├── styles/
 │   ├── components/
 │   ├── pages/
-│   ├── engines/
+│   ├── domain/
 │   ├── services/
 │   ├── database/
 │   ├── data/

@@ -1,0 +1,39 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #183153;
+  background: #f7f9fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-navy: #183153;
+  --color-blue: #3b82f6;
+  --color-yellow: #f4b942;
+  --color-teal: #2a9d8f;
+  --color-background: #f7f9fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-background);
+}
+
+.app-shell {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding-block: 4rem;
+}
+
+.app-shell h1 {
+  color: var(--color-navy);
+}
+
+.app-shell p {
+  max-width: 42rem;
+  line-height: 1.6;
+}

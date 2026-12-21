@@ -104,9 +104,10 @@ Use the following module responsibilities as a guide:
 
 | Directory | Responsibility |
 |---|---|
+| `src/app/` | Application workflows and coordination |
 | `src/components/` | Reusable UI components |
 | `src/pages/` | Page-level UI and page composition |
-| `src/engines/` | Core business logic and calculations |
+| `src/domain/` | Core business rules and calculations |
 | `src/services/` | Application services and orchestration |
 | `src/database/` | Database initialization and repositories |
 | `src/data/` | Approved question bank and configuration data |
