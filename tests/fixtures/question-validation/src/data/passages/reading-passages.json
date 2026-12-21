@@ -1,0 +1,19 @@
+[
+  {
+    "passageId": "PASS-TEST-001",
+    "title": "Synthetic Garden",
+    "content": "A small synthetic garden stands beside the school.",
+    "topic": "synthetic-detail",
+    "difficulty": "beginner",
+    "questionIds": ["REA-TEST-001", "REA-TEST-002"],
+    "wordCount": 9,
+    "version": 1,
+    "licensing": {
+      "license": "CC-BY-4.0",
+      "creator": "Project contributors",
+      "source": null,
+      "attributionText": "Created by project contributors.",
+      "modifications": null
+    }
+  }
+]

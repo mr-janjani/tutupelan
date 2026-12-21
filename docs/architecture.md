@@ -124,7 +124,7 @@ Examples:
 - Question content comes from the approved question bank.
 - Examination state comes from the active attempt.
 - Historical performance comes from saved results and responses.
-- User preferences come from the settings store.
+- Learning preferences come from the IndexedDB settings store; interface preferences come from LocalStorage.
 
 ## 2.3 Explicit Data Flow
 
@@ -321,16 +321,25 @@ This layer provides controlled access to static content, persistent data, and br
 Responsibilities:
 
 - Load approved question data.
-- Retrieve questions by ID.
-- Filter questions by section, topic, and difficulty.
+- Retrieve questions by ID, learning category, and examination section.
 - Select questions for practice sessions.
 - Retrieve associated reading passages.
 - Resolve listening audio references.
 - Validate that referenced content exists.
 
-The service must never load content from `content/drafts/` or `content/reviewed/`.
+The Vite content adapter must import question files only from `src/data/questions/approved/`. It must never load content from `content/drafts/`, `content/reviewed/`, or test fixtures. The question status is an additional runtime check, not the publication boundary.
 
 It should provide a consistent interface regardless of how approved content is organized internally.
+
+The content service exposes retrieval operations such as `getAllQuestions()`, `getQuestionsByCategory()`, `getQuestionsByExamSection()`, `getQuestionById()`, and passage/audio lookup by ID. Empty approved collections are valid; malformed records and unresolved references must fail with a clear content-loading error.
+
+`QuestionValidationService.js` provides pure question-schema validation shared by the production
+question validator, test-set readiness checks, and snapshot creation.
+
+`TestSetService.js` loads the approved test-set manifest and combines it with the question service
+to validate set composition, calculate readiness, and prepare questions in manifest order.
+`QuestionSnapshotService.js` captures approved question content and resolved shared resources, then
+persists the complete ordered set through snapshot and attempt repositories.
 
 ## 4.2 AttemptService.js
 
@@ -363,10 +372,19 @@ The service must preserve the relationship between a result and its original que
 Responsibilities:
 
 - Resolve audio asset references.
-- Load audio recordings.
+- Provide audio-group metadata and a Vite-base-aware asset URL.
 - Control audio playback.
 - Enforce practice/examination playback restrictions.
 - Handle audio-loading errors.
+
+Audio asset paths are stored relative to `public/` and are prefixed with Vite's `import.meta.env.BASE_URL` at runtime. This preserves paths under the GitHub Pages repository base.
+
+Published audio assets are immutable: never overwrite or modify a file at an existing published
+path. A revised recording must use a new versioned asset path, with the audio-group version
+incremented. Historical snapshots retain the original path and complete audio-group metadata.
+Apply the same immutable-path policy to any externally stored asset referenced by a historical
+snapshot. Audio binaries remain static application assets and are not copied into IndexedDB
+snapshots for the MVP.
 
 The examination interface must not expose replay or seeking functionality for listening recordings.
 
@@ -394,8 +412,8 @@ The application uses two browser storage mechanisms.
 
 | Storage | Purpose |
 |---|---|
-| IndexedDB | Attempts, responses, results, snapshots |
-| LocalStorage | Small user preferences |
+| IndexedDB | Attempts, responses, results, snapshots, learning preferences |
+| LocalStorage | Small interface preferences such as theme and sidebar state |
 
 Use the `idb` library to simplify IndexedDB operations.
 
@@ -409,9 +427,9 @@ Initial proposed object stores:
 | `responses` | `responseId` | Individual question responses |
 | `results` | `resultId` | Completed session results |
 | `questionSnapshots` | `snapshotId` | Historical question content |
-| `settings` | `key` | Persistent application settings, if stored in IndexedDB |
+| `settings` | `key` | Persistent learning preferences and other backup-worthy settings |
 
-Small interface preferences may remain in LocalStorage.
+Learning preferences have one authoritative copy in IndexedDB. LocalStorage is limited to interface preferences.
 
 ### Relationships
 
@@ -511,11 +529,12 @@ The application should distinguish between three categories.
 
 **A. Persistent State**
 
-Stored in IndexedDB or LocalStorage.
+Stored in IndexedDB or LocalStorage according to its single authoritative owner.
 
 Examples:
 
-- User settings.
+- Learning preferences in IndexedDB.
+- Theme and sidebar state in LocalStorage.
 - Examination attempts.
 - Responses.
 - Results.
@@ -718,7 +737,7 @@ The shared question component may support both modes, but the active session mod
 
 Question data must remain separate from application code.
 
-The application should load approved content through `QuestionService.js`.
+The application should load approved content through `QuestionService.js` and resolve audio metadata through `AudioService.js`.
 
 Recommended content categories:
 
@@ -747,7 +766,14 @@ Conceptual example:
   "passageId": "READ-PASS-001",
   "title": "The Development of Urban Transportation",
   "content": "Original reading passage content...",
-  "topic": "urban-development"
+  "topic": "urban-development",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  }
 }
 ```
 
@@ -774,6 +800,10 @@ Test sets must reference explicit question IDs.
 A test set must never rely on random question selection to create a standard Full Test.
 
 This guarantees predictable test composition and prevents accidental question duplication.
+
+Manifest file `schemaVersion` and individual test-set `version` are separate: the former tracks
+the file structure, while the latter tracks a set's content revision. Practice manifests can be
+smaller and untimed; computed readiness never converts a practice set into a standard exam.
 
 ---
 
@@ -973,7 +1003,7 @@ The following decisions are fixed for the initial release:
 | Application architecture | Modular layered architecture |
 | Persistence | IndexedDB |
 | IndexedDB helper | idb |
-| Preferences | LocalStorage |
+| Interface preferences | LocalStorage |
 | Content format | JSON |
 | Routing | Hash-based |
 | Hosting | GitHub Pages |

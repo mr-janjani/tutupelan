@@ -122,6 +122,7 @@ All question types must share a common set of metadata fields.
 | `tags` | Array of strings | Search and categorization tags |
 | `status` | String | Content approval status |
 | `version` | Number | Question version |
+| `licensing` | Object | Required license and attribution metadata |
 
 ## 3.2 Optional Fields
 
@@ -137,15 +138,41 @@ All question types must share a common set of metadata fields.
 
 Timestamps should use ISO 8601 format.
 
+### Licensing Metadata
+
+Every question, reading passage, and audio group must include a `licensing` object:
+
+```json
+{
+  "license": "CC-BY-4.0",
+  "creator": "Project contributors",
+  "source": null,
+  "attributionText": "Created by project contributors.",
+  "modifications": null
+}
+```
+
+The object must contain all five fields:
+
+| Field | Data type | Requirement |
+|---|---|---|
+| `license` | String | Actual license identifier; original educational content uses `CC-BY-4.0` |
+| `creator` | String | Meaningful creator or rights-holder name |
+| `source` | String or `null` | Source reference; may be `null` for original content |
+| `attributionText` | String | Meaningful attribution required for the content |
+| `modifications` | String or `null` | Describe modifications, or use `null` when none were made |
+
+Third-party content must retain its actual license and attribution requirements. Do not assign `CC-BY-4.0` to third-party audio, images, or other assets by default. A `null` source is reserved for original content; third-party records must identify their source. Automated validation checks the metadata structure and required text, while human review remains responsible for confirming licensing rights and attribution accuracy.
+
 ## 3.3 Allowed Values
 
 ### Examination Section
 
 ```json
 [
-  "listening",
-  "structure",
-  "reading"
+  "listening-comprehension",
+  "structure-written-expression",
+  "reading-comprehension"
 ]
 ```
 
@@ -160,7 +187,16 @@ Timestamps should use ISO 8601 format.
 ]
 ```
 
-`examSection` and `category` are separate fields. Structure and Written Expression questions share the `structure` examination section while retaining distinct categories.
+`examSection` and `category` are separate fields. Use these pairings:
+
+| `examSection` | `category` |
+|---|---|
+| `listening-comprehension` | `listening` |
+| `structure-written-expression` | `structure` |
+| `structure-written-expression` | `written-expression` |
+| `reading-comprehension` | `reading` |
+
+Structure and Written Expression questions share the `structure-written-expression` examination section while retaining distinct learning categories.
 
 ### Difficulty
 
@@ -265,7 +301,7 @@ Question objectives may include:
 ```json
 {
   "id": "LIS-0001",
-  "examSection": "listening",
+  "examSection": "listening-comprehension",
   "category": "listening",
   "topic": "short-conversations",
   "difficulty": "beginner",
@@ -281,6 +317,13 @@ Question objectives may include:
   "correctAnswer": "B",
   "explanation": "The woman's response indicates that she has not finished the assignment and needs additional time.",
   "learningPoint": "Pay attention to indirect expressions and implied meaning in conversations.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
   "tags": [
     "listening",
     "inference",
@@ -310,10 +353,25 @@ Example: `listening-audio.json`
       "LIS-0001",
       "LIS-0002"
     ],
-    "version": 1
+    "version": 1,
+    "licensing": {
+      "license": "CC-BY-4.0",
+      "creator": "Project contributors",
+      "source": null,
+      "attributionText": "Created by project contributors.",
+      "modifications": null
+    }
   }
 ]
 ```
+
+`audioFile` is a relative path under `public/` and must not begin with `/`. The application resolves it by prefixing Vite's `import.meta.env.BASE_URL`; question records must reference audio through `audioGroupId`, not by embedding an asset URL.
+
+Published audio files are immutable: never overwrite or modify an existing published path. Publish
+revised recordings at a new versioned path and increment the audio-group `version`. Historical
+snapshots preserve the original audio path and associated metadata. Apply this immutable-path rule
+to other externally stored assets referenced by historical snapshots as well. Audio binaries
+remain static assets and are not copied into IndexedDB snapshots for the MVP.
 
 Allowed `audioType` values:
 
@@ -368,7 +426,7 @@ Possible topics include:
 ```json
 {
   "id": "STR-0001",
-  "examSection": "structure",
+  "examSection": "structure-written-expression",
   "category": "structure",
   "topic": "subject-verb-agreement",
   "difficulty": "beginner",
@@ -383,6 +441,13 @@ Possible topics include:
   "correctAnswer": "B",
   "explanation": "The subject is 'students', which is plural. Therefore, the plural verb 'are' is required.",
   "learningPoint": "A plural subject requires a plural verb in the present continuous tense.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
   "tags": [
     "grammar",
     "subject-verb-agreement",
@@ -444,7 +509,7 @@ This makes it possible to render the sentence with interactive answer areas whil
 ```json
 {
   "id": "WE-0001",
-  "examSection": "structure",
+  "examSection": "structure-written-expression",
   "category": "written-expression",
   "topic": "subject-verb-agreement",
   "difficulty": "beginner",
@@ -471,6 +536,13 @@ This makes it possible to render the sentence with interactive answer areas whil
   "correctAnswer": "C",
   "explanation": "The subject 'students' is plural, so the verb should be 'are preparing' rather than 'is preparing'.",
   "learningPoint": "Always identify the actual subject of a sentence before checking subject-verb agreement.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
   "tags": [
     "grammar",
     "subject-verb-agreement",
@@ -537,7 +609,7 @@ Question objectives may include:
 ```json
 {
   "id": "REA-0001",
-  "examSection": "reading",
+  "examSection": "reading-comprehension",
   "category": "reading",
   "topic": "main-idea",
   "difficulty": "beginner",
@@ -553,6 +625,13 @@ Question objectives may include:
   "correctAnswer": "A",
   "explanation": "The passage primarily discusses the development of transportation systems and their influence on urban development.",
   "learningPoint": "To identify a main idea, consider the overall focus of the passage rather than a single supporting detail.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
   "tags": [
     "reading",
     "main-idea",
@@ -584,7 +663,14 @@ Example: `reading-passages.json`
       "REA-0004"
     ],
     "wordCount": 250,
-    "version": 1
+    "version": 1,
+    "licensing": {
+      "license": "CC-BY-4.0",
+      "creator": "Project contributors",
+      "source": null,
+      "attributionText": "Created by project contributors.",
+      "modifications": null
+    }
   }
 ]
 ```
@@ -691,24 +777,26 @@ Example:
   "testSets": [
     {
       "testSetId": "FULL-001",
+      "version": 1,
       "name": "TOEFL ITP Level 1 - Full Test 001",
+      "description": "A standard TOEFL ITP Level 1 Full Test.",
       "type": "full-test",
       "status": "unavailable",
       "sections": [
         {
-          "section": "listening",
+          "section": "listening-comprehension",
           "durationMinutes": 35,
           "requiredQuestionCount": 50,
           "questionIds": []
         },
         {
-          "section": "structure",
+          "section": "structure-written-expression",
           "durationMinutes": 25,
           "requiredQuestionCount": 40,
           "questionIds": []
         },
         {
-          "section": "reading",
+          "section": "reading-comprehension",
           "durationMinutes": 55,
           "requiredQuestionCount": 50,
           "questionIds": []
@@ -719,7 +807,38 @@ Example:
 }
 ```
 
-This is a structural example, not a usable examination set. The empty question lists mean the test is unavailable.
+The root `schemaVersion` versions the manifest file format. Each test set's positive integer
+`version` tracks revisions to that set's composition. Increment it when the set's sections,
+question IDs, or standard timing changes.
+
+This is a structural example, not a usable examination set. The empty question lists mean the test
+is incomplete and not ready.
+
+Practice manifests use the same section-based shape, but may define smaller question sets and may
+omit `durationMinutes`. Their `requiredQuestionCount` is the requested number of questions for that
+section; fewer assigned IDs make the set incomplete. For example:
+
+```json
+{
+  "schemaVersion": 1,
+  "testSets": [
+    {
+      "testSetId": "PRACTICE-001",
+      "version": 1,
+      "name": "Structure practice",
+      "description": "A short, untimed Structure practice set.",
+      "type": "practice",
+      "sections": [
+        {
+          "section": "structure-written-expression",
+          "requiredQuestionCount": 2,
+          "questionIds": []
+        }
+      ]
+    }
+  ]
+}
+```
 
 ### Test Set Rules
 
@@ -741,9 +860,22 @@ For a Section Test:
 
 A section test must use the same standard duration as its corresponding examination section.
 
-The application should determine availability through validation rather than trusting the manifest's `status` field alone.
+`status` is optional publication metadata and, when present, must be `available` or `unavailable`.
+`unavailable` blocks readiness. `available` does not make an invalid or incomplete set ready.
+Readiness is calculated from the manifest and the currently loaded, approved question records. A
+set is `ready` only when publication permits it and every required question is available and valid.
+A structurally valid set with too few assigned or available questions is `incomplete`, not ready.
+Invalid fields, references, or question assignments make a set `invalid`.
+The question validation command reports incomplete sets as not ready; malformed manifests or
+references remain validation errors.
 
 If a question set is incomplete, the application must prevent the user from starting it as a standard examination.
+
+### Prototype practice target
+
+The initial prototype target is 60 questions: 15 in each learning category (`listening`,
+`structure`, `written-expression`, and `reading`). A 60-question practice set remains a practice
+set; it must not be treated as a complete Full Test or Section Test.
 
 ---
 
@@ -790,9 +922,12 @@ A snapshot should include:
 - Correct answer.
 - Explanation.
 - Learning point.
-- Relevant passage or audio metadata.
+- A `sharedContent` object inside `questionContent` containing a copy of the referenced passage or
+  audio-group metadata, including its version and licensing information.
 
-The snapshot should contain sufficient information to reconstruct the historical question without relying on the current question bank.
+The snapshot should contain sufficient information to reconstruct the historical question without
+relying on the current question bank. Snapshot records are created once and are not updated.
+Snapshots are stored in the attempt's saved `questionIds` order and are read back in that order.
 
 This prevents question revisions from changing the meaning of historical results.
 
@@ -813,8 +948,9 @@ The validator should inspect approved questions, supporting content, and test-se
 | Rule | Expected result |
 |---|---|
 | Unique IDs | No duplicate IDs |
-| Valid examination section | Must match `listening`, `structure`, or `reading` |
+| Valid examination section | Must match `listening-comprehension`, `structure-written-expression`, or `reading-comprehension` |
 | Valid category | Must match `listening`, `structure`, `written-expression`, or `reading` |
+| Valid section/category pairing | Each category must use its corresponding examination section |
 | Valid difficulty | Must match allowed difficulty values |
 | Valid question type | Must match `sentence-completion` or `error-identification` |
 | Required metadata | All mandatory fields present |
@@ -823,10 +959,11 @@ The validator should inspect approved questions, supporting content, and test-se
 | Valid tags | Array of non-empty strings |
 | Explanation | Must not be empty |
 | Learning point | Must not be empty |
+| Valid licensing metadata | Required licensing fields must be present and valid |
 
 ## 9.2 Option-Based Validation
 
-For Listening, Structure, and Reading:
+For `sentence-completion` questions:
 
 - Exactly four options.
 - Option keys must be A, B, C, and D.
@@ -850,6 +987,7 @@ The validator cannot automatically guarantee that the selected segment contains 
 - Audio file path must resolve to an available asset.
 - Audio group must reference valid question IDs.
 - Question must belong to the correct audio group.
+- Audio group licensing and attribution metadata must be valid.
 
 ## 9.5 Reading Validation
 
@@ -857,6 +995,7 @@ The validator cannot automatically guarantee that the selected segment contains 
 - Passage content must not be empty.
 - Passage question references must be valid.
 - Question must belong to the correct passage.
+- Passage licensing and attribution metadata must be valid.
 
 ## 9.6 Test Set Validation
 
@@ -866,8 +1005,23 @@ The validator cannot automatically guarantee that the selected segment contains 
 - Every question must belong to the appropriate section.
 - No duplicate IDs within the test set.
 - Every referenced passage and audio resource must exist.
+- Full Tests must contain all three examination sections and 140 questions total.
+- Section Tests must contain the complete question count for their selected section.
+- Structure and Written Expression test sections must contain 20 questions in each category.
 
-## 9.7 Validation Output
+## 9.7 Licensing Validation
+
+Question records, reading passages, and audio groups must each include a `licensing` object with:
+
+- `license`: a non-empty license identifier.
+- `creator`: a non-empty creator or rights-holder attribution.
+- `source`: `null` for original content or a non-empty source reference for third-party content.
+- `attributionText`: non-empty attribution text.
+- `modifications`: `null` when unmodified or a non-empty description of modifications.
+
+The validator rejects blank and common placeholder values in required text, including attribution text. It cannot determine whether a license is legally compatible or whether a third-party attribution satisfies all external license terms; those require human review.
+
+## 9.8 Validation Output
 
 The validator should produce a readable report.
 

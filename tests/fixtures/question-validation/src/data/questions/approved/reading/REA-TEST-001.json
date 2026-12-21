@@ -1,0 +1,29 @@
+{
+  "id": "REA-TEST-001",
+  "examSection": "reading-comprehension",
+  "category": "reading",
+  "topic": "synthetic-detail",
+  "difficulty": "beginner",
+  "questionType": "sentence-completion",
+  "passageId": "PASS-TEST-001",
+  "question": "According to the synthetic passage, where was the garden?",
+  "options": {
+    "A": "Beside the school.",
+    "B": "Near the station.",
+    "C": "Behind the museum.",
+    "D": "Across from the library."
+  },
+  "correctAnswer": "A",
+  "explanation": "The synthetic passage places the garden beside the school.",
+  "learningPoint": "Locate details stated directly in a passage.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
+  "tags": ["synthetic-fixture"],
+  "status": "approved",
+  "version": 1
+}

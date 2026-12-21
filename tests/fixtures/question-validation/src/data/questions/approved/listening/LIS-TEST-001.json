@@ -1,0 +1,29 @@
+{
+  "id": "LIS-TEST-001",
+  "examSection": "listening-comprehension",
+  "category": "listening",
+  "topic": "synthetic-listening",
+  "difficulty": "beginner",
+  "questionType": "sentence-completion",
+  "audioGroupId": "AUD-TEST-001",
+  "question": "Which option is stated in the synthetic recording?",
+  "options": {
+    "A": "The library opens at nine.",
+    "B": "The library opens at ten.",
+    "C": "The library opens at eleven.",
+    "D": "The library opens at noon."
+  },
+  "correctAnswer": "A",
+  "explanation": "The synthetic recording states the opening time.",
+  "learningPoint": "Listen for stated details.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
+  "tags": ["synthetic-fixture"],
+  "status": "approved",
+  "version": 1
+}

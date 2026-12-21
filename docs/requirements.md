@@ -447,12 +447,12 @@ Questions must be independent of the UI components so that the same question can
 
 The initial target is 60 questions.
 
-| Section | Initial target |
+| Category | Initial target |
 |---|---:|
-| Listening Comprehension | 15 |
+| Listening | 15 |
 | Structure | 15 |
 | Written Expression | 15 |
-| Reading Comprehension | 15 |
+| Reading | 15 |
 | **Total** | **60** |
 
 These questions are for prototype development and testing. They are not sufficient to constitute a complete TOEFL ITP Level 1 examination.
@@ -579,8 +579,15 @@ Test sets must be defined using explicit manifests containing:
 - Required question count.
 - Duration.
 - Explicit question IDs.
+- Manifest version.
+- A description.
 
 Question IDs must not be duplicated within the same test set.
+
+Practice manifests may contain smaller, customizable sets. They use the same section-based
+question-ID structure but are always classified as `practice`, never as a standard examination.
+The initial 60-question target is 15 questions per learning category and is not sufficient for a
+standard Section Test or Full Test.
 
 ---
 
@@ -593,7 +600,8 @@ The application will operate without a backend in its initial release.
 Use:
 
 - IndexedDB for learning records and examination data.
-- LocalStorage for small user preferences.
+- IndexedDB for authoritative learning preferences such as default difficulty and practice question count.
+- LocalStorage only for lightweight interface preferences such as theme and sidebar state.
 
 Use the lightweight `idb` library to simplify IndexedDB operations.
 
@@ -743,7 +751,7 @@ Weakness recommendations must use sufficient historical data.
 | Content format | JSON |
 | Database | IndexedDB |
 | IndexedDB helper | idb |
-| Preferences | LocalStorage |
+| Interface preferences | LocalStorage |
 | Charts | Chart.js, if needed |
 | Unit testing | Vitest |
 | Code quality | ESLint |

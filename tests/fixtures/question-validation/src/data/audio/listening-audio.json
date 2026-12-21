@@ -1,0 +1,17 @@
+[
+  {
+    "audioGroupId": "AUD-TEST-001",
+    "audioType": "short-conversation",
+    "audioFile": "assets/audio/synthetic-fixture.mp3",
+    "transcript": "Synthetic validator fixture transcript.",
+    "questionIds": ["LIS-TEST-001", "LIS-TEST-002"],
+    "version": 1,
+    "licensing": {
+      "license": "CC-BY-4.0",
+      "creator": "Project contributors",
+      "source": null,
+      "attributionText": "Created by project contributors.",
+      "modifications": null
+    }
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "id": "REA-TEST-002",
+  "examSection": "reading-comprehension",
+  "category": "reading",
+  "topic": "synthetic-detail",
+  "difficulty": "beginner",
+  "questionType": "sentence-completion",
+  "passageId": "PASS-TEST-001",
+  "question": "What is the garden described as?",
+  "options": {
+    "A": "Small.",
+    "B": "Large.",
+    "C": "Empty.",
+    "D": "New."
+  },
+  "correctAnswer": "A",
+  "explanation": "The synthetic passage describes a small garden.",
+  "learningPoint": "Use details from the passage to answer.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
+  "tags": ["synthetic-fixture"],
+  "status": "approved",
+  "version": 1
+}

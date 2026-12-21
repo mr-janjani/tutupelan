@@ -1,0 +1,28 @@
+{
+  "id": "WE-TEST-001",
+  "examSection": "structure-written-expression",
+  "category": "written-expression",
+  "topic": "synthetic-agreement",
+  "difficulty": "beginner",
+  "questionType": "error-identification",
+  "question": "Identify the segment that contains an error.",
+  "sentenceParts": [
+    { "id": "A", "text": "The student" },
+    { "id": "B", "text": "walk" },
+    { "id": "C", "text": "to class" },
+    { "id": "D", "text": "each morning." }
+  ],
+  "correctAnswer": "B",
+  "explanation": "The singular subject requires the verb 'walks'.",
+  "learningPoint": "Use subject-verb agreement.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
+  "tags": ["synthetic-fixture"],
+  "status": "approved",
+  "version": 1
+}

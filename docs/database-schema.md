@@ -31,7 +31,7 @@ The database must support:
 The application follows these principles:
 
 1. IndexedDB is the primary storage mechanism.
-2. LocalStorage is reserved for small application preferences.
+2. LocalStorage is reserved for small interface preferences.
 3. Examination progress must be saved frequently.
 4. Historical examination records must remain consistent.
 5. Database operations must be asynchronous.
@@ -63,8 +63,8 @@ The application uses two browser storage mechanisms.
 
 | Storage | Responsibility | Examples |
 |---|---|---|
-| IndexedDB | Persistent learning and examination data | Attempts, responses, results, snapshots |
-| LocalStorage | Lightweight preferences | Theme, sidebar state, default practice settings |
+| IndexedDB | Persistent learning and examination data | Attempts, responses, results, snapshots, learning preferences |
+| LocalStorage | Lightweight interface preferences | Theme, sidebar state |
 
 Static question content, reading passages, and audio metadata remain in the application's production files. They should not be copied into IndexedDB as part of normal operation.
 
@@ -288,10 +288,10 @@ Purpose: Records each practice session, Section Test, and Full Test.
     "REA-0001"
   ],
   "currentQuestionIndex": 0,
-  "currentSection": "listening",
+  "currentSection": "listening-comprehension",
   "sections": [
     {
-      "section": "listening",
+      "section": "listening-comprehension",
       "questionIds": [
         "LIS-0001"
       ],
@@ -301,7 +301,7 @@ Purpose: Records each practice session, Section Test, and Full Test.
       "submittedAt": null
     },
     {
-      "section": "structure",
+      "section": "structure-written-expression",
       "questionIds": [
         "STR-0001"
       ],
@@ -311,7 +311,7 @@ Purpose: Records each practice session, Section Test, and Full Test.
       "submittedAt": null
     },
     {
-      "section": "reading",
+      "section": "reading-comprehension",
       "questionIds": [
         "REA-0001"
       ],
@@ -559,7 +559,7 @@ This store is essential for historical integrity.
   "attemptId": "ATT-20261221-001",
   "questionId": "STR-0001",
   "questionVersion": 1,
-  "examSection": "structure",
+  "examSection": "structure-written-expression",
   "category": "structure",
   "questionType": "sentence-completion",
   "questionContent": {
@@ -572,7 +572,14 @@ This store is essential for historical integrity.
     },
     "correctAnswer": "B",
     "explanation": "The subject is 'students', which is plural.",
-    "learningPoint": "A plural subject requires a plural verb."
+    "learningPoint": "A plural subject requires a plural verb.",
+    "licensing": {
+      "license": "CC-BY-4.0",
+      "creator": "Project contributors",
+      "source": null,
+      "attributionText": "Created by project contributors.",
+      "modifications": null
+    }
   },
   "capturedAt": "2026-12-21T10:00:00Z",
   "schemaVersion": 1
@@ -585,6 +592,17 @@ For Listening, this includes the relevant audio reference and transcript metadat
 
 For Reading, this includes the passage content used in the attempt.
 
+The immutable shared-content copy is stored as `questionContent.sharedContent.audioGroup` or
+`questionContent.sharedContent.passage`; it includes the source entity's `version` and licensing
+metadata. For Listening snapshots, retain the original `audioFile` path and all audio-group
+metadata, including transcript, version, and licensing.
+
+Published audio assets must never be overwritten or modified at an existing path. A revised
+recording must use a new versioned asset path and an incremented audio-group version. Apply the
+same immutable-path policy to any externally stored asset referenced by historical snapshots.
+Audio binaries remain static application assets and do not need to be copied into IndexedDB
+snapshots for the MVP.
+
 Historical snapshots must not depend on the current production question bank.
 
 ### Snapshot Uniqueness
@@ -595,6 +613,10 @@ Use a unique compound index on:
 
 A question must have no more than one snapshot within the same attempt.
 
+Create the complete ordered snapshot set for an in-progress attempt in one read/write transaction.
+The snapshot question IDs must exactly match the attempt's saved `questionIds` order. Do not update
+snapshots or add missing snapshots after the attempt is completed.
+
 ---
 
 ## 4.5 Settings
@@ -603,7 +625,7 @@ A question must have no more than one snapshot within the same attempt.
 
 Purpose: Stores persistent application settings that belong in IndexedDB.
 
-This store is optional for small preferences that are more conveniently stored in LocalStorage. It is provided for settings that may need to be included in user backups.
+The store is the authoritative location for learning preferences, including `defaultDifficulty` and `defaultQuestionCount`. These settings are included in backups. Do not keep duplicate authoritative copies in LocalStorage.
 
 ### Fields
 
@@ -747,7 +769,7 @@ This is an initial implementation reference. Repository operations, error handli
 
 ## 6.3 Future Database Upgrades
 
-When a new field or object store is introduced:
+The schema is managed by a central, ordered migration list. The initial migration creates stores and indexes only when absent; it never deletes or recreates existing stores. The current schema is version 1. Future changes must add a migration for every incremented version:
 
 1. Increment the database version.
 2. Add migration logic in the upgrade callback.
@@ -989,8 +1011,6 @@ It must not be used as the primary store for examination responses or historical
 |---|---|---|
 | `toefl-theme` | `system` | Appearance preference |
 | `toefl-sidebar-collapsed` | `false` | Sidebar state |
-| `toefl-default-practice-count` | `10` | Default practice question count |
-| `toefl-default-difficulty` | `beginner` | Default difficulty |
 
 ## 10.3 LocalStorage Rules
 
@@ -999,7 +1019,8 @@ It must not be used as the primary store for examination responses or historical
 3. Provide sensible defaults.
 4. Handle unavailable storage.
 5. Avoid storing sensitive information.
-6. Do not store the authoritative examination timer here.
+6. Store interface preferences such as theme and sidebar state only.
+7. Do not store learning preferences or the authoritative examination timer here.
 
 The application must remain usable if LocalStorage is unavailable.
 

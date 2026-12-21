@@ -1,0 +1,28 @@
+{
+  "id": "STR-TEST-001",
+  "examSection": "structure-written-expression",
+  "category": "structure",
+  "topic": "synthetic-grammar",
+  "difficulty": "beginner",
+  "questionType": "sentence-completion",
+  "question": "The room ___ quiet during the lesson.",
+  "options": {
+    "A": "remain",
+    "B": "remains",
+    "C": "remaining",
+    "D": "to remain"
+  },
+  "correctAnswer": "B",
+  "explanation": "The singular subject takes the singular verb.",
+  "learningPoint": "Match a verb to its subject.",
+  "licensing": {
+    "license": "CC-BY-4.0",
+    "creator": "Project contributors",
+    "source": null,
+    "attributionText": "Created by project contributors.",
+    "modifications": null
+  },
+  "tags": ["synthetic-fixture"],
+  "status": "approved",
+  "version": 1
+}
