@@ -1,4 +1,9 @@
+import { ActionCard } from '../components/ActionCard.js';
+import { Card } from '../components/Card.js';
+import { EmptyState } from '../components/EmptyState.js';
 import { Icon } from '../components/Icon.js';
+import { SectionCard } from '../components/SectionCard.js';
+import { StatusLabel } from '../components/StatusLabel.js';
 
 const learningCategories = [
   {
@@ -27,36 +32,7 @@ const learningCategories = [
   },
 ];
 
-function renderLearningCategory(category) {
-  return `
-    <article class="performance-card performance-card--${category.color}">
-      <div class="performance-card__top">
-        <span class="performance-card__icon">${Icon({ name: category.icon })}</span>
-        <span class="status-pill status-pill--quiet">No results yet</span>
-      </div>
-      <h3>${category.title}</h3>
-      <p>${category.description}</p>
-    </article>
-  `;
-}
-
-function renderQuickAction({ title, description, icon, tone }) {
-  return `
-    <article class="quick-action-card quick-action-card--${tone}">
-      <span class="quick-action-card__icon">${Icon({ name: icon })}</span>
-      <div class="quick-action-card__body">
-        <div class="quick-action-card__heading">
-          <h3>${title}</h3>
-          <span class="status-pill status-pill--planned">Planned</span>
-        </div>
-        <p>${description}</p>
-        <span class="quick-action-card__availability">Available in a later phase</span>
-      </div>
-    </article>
-  `;
-}
-
-export function DashboardPage() {
+export function DashboardPage({ fullTestHref, practiceHref }) {
   return `
     <div class="dashboard-page">
       <section class="welcome-panel" aria-labelledby="welcome-heading">
@@ -82,17 +58,19 @@ export function DashboardPage() {
           </div>
         </div>
         <div class="quick-action-grid">
-          ${renderQuickAction({
+          ${ActionCard({
             title: 'Full Test Simulation',
             description: 'A focused, timed examination experience.',
             icon: 'exam',
             tone: 'blue',
+            href: fullTestHref,
           })}
-          ${renderQuickAction({
+          ${ActionCard({
             title: 'Practice Center',
             description: 'Build skills with flexible practice sessions.',
             icon: 'practice',
             tone: 'teal',
+            href: practiceHref,
           })}
         </div>
       </section>
@@ -104,49 +82,67 @@ export function DashboardPage() {
               <p class="eyebrow">YOUR SKILLS</p>
               <h2 id="section-performance-heading">Section performance</h2>
             </div>
-            <span class="section-heading__meta">No learner data yet</span>
+            <span class="section-heading__meta">No learning activity recorded</span>
           </div>
           <div class="performance-grid">
-            ${learningCategories.map(renderLearningCategory).join('')}
+            ${learningCategories.map((category) => SectionCard(category)).join('')}
           </div>
         </section>
 
         <div class="dashboard-side-column">
-          <section class="dashboard-card progress-card" aria-labelledby="progress-heading">
+          ${Card({
+            className: 'progress-card',
+            labelledBy: 'progress-heading',
+            children: `
             <div class="dashboard-card__heading">
               <span class="dashboard-card__icon dashboard-card__icon--blue">${Icon({ name: 'progress' })}</span>
-              <span class="status-pill status-pill--quiet">Waiting for activity</span>
+              ${StatusLabel({ label: 'No learner data' })}
             </div>
-            <p class="eyebrow">LEARNING PROGRESS</p>
-            <h2 id="progress-heading">Your progress will grow here</h2>
-            <div class="empty-state empty-state--compact">
-              <p>Complete a learning activity in a future release to see your progress.</p>
-            </div>
-          </section>
+            <p class="eyebrow">OVERALL LEARNING PROGRESS</p>
+            <h2 id="progress-heading">Your progress will appear here</h2>
+            ${EmptyState({
+              compact: true,
+              description:
+                'No learning activity has been recorded. Progress summaries will appear after practice or test features are available.',
+            })}
+          `,
+          })}
 
-          <section class="dashboard-card activity-card" aria-labelledby="activity-heading">
+          ${Card({
+            className: 'activity-card',
+            labelledBy: 'activity-heading',
+            children: `
             <div class="dashboard-card__heading">
               <span class="dashboard-card__icon dashboard-card__icon--yellow">${Icon({ name: 'history' })}</span>
-              <span class="status-pill status-pill--quiet">Nothing to show</span>
+              ${StatusLabel({ label: 'No activity yet' })}
             </div>
             <p class="eyebrow">RECENT ACTIVITY</p>
-            <h2 id="activity-heading">Your learning history starts with you</h2>
-            <div class="empty-state empty-state--compact">
-              <p>No activities have been recorded.</p>
-            </div>
-          </section>
+            <h2 id="activity-heading">Recent activity</h2>
+            ${EmptyState({
+              compact: true,
+              description:
+                'No sessions have been recorded. Completed practice and test sessions will appear here.',
+            })}
+          `,
+          })}
 
-          <section class="dashboard-card recommendation-card" aria-labelledby="recommendation-heading">
+          ${Card({
+            className: 'recommendation-card',
+            labelledBy: 'recommendation-heading',
+            children: `
             <div class="dashboard-card__heading">
               <span class="dashboard-card__icon dashboard-card__icon--teal">${Icon({ name: 'sparkles' })}</span>
-              <span class="status-pill status-pill--quiet">Not available yet</span>
+              ${StatusLabel({ label: 'Not available yet', tone: 'planned' })}
             </div>
             <p class="eyebrow">RECOMMENDED PRACTICE</p>
             <h2 id="recommendation-heading">Recommendations will be based on your learning</h2>
-            <div class="empty-state empty-state--compact">
-              <p>There is not enough learner activity to suggest a next step.</p>
-            </div>
-          </section>
+            ${EmptyState({
+              compact: true,
+              description:
+                'Recommendations are not active yet. They will be based on learner activity when that feature is available.',
+            })}
+          `,
+          })}
         </div>
       </div>
     </div>

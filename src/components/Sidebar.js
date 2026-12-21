@@ -1,34 +1,24 @@
 import { Icon } from './Icon.js';
+import { ROUTES } from '../router/routes.js';
 
 const navigationItems = [
-  { label: 'Dashboard', icon: 'dashboard', route: 'dashboard' },
-  { label: 'Full Test Simulation', icon: 'exam' },
-  { label: 'Practice Center', icon: 'practice' },
-  { label: 'My Progress', icon: 'progress' },
-  { label: 'Test History', icon: 'history' },
-  { label: 'Settings', icon: 'settings' },
+  { label: 'Dashboard', icon: 'dashboard', route: ROUTES.dashboard },
+  { label: 'Full Test Simulation', icon: 'exam', route: ROUTES.fullTest },
+  { label: 'Practice Center', icon: 'practice', route: ROUTES.practice },
+  { label: 'My Progress', icon: 'progress', route: ROUTES.progress },
+  { label: 'Test History', icon: 'history', route: ROUTES.history },
+  { label: 'Settings', icon: 'settings', route: ROUTES.settings },
 ];
 
 function renderNavigationItem(item, currentRoute) {
-  if (item.route) {
-    const active = currentRoute === item.route;
-    return `
-      <li>
-        <a class="nav-link${active ? ' nav-link--active' : ''}" href="#/${item.route}"${active ? ' aria-current="page"' : ''} aria-label="${item.label}">
-          ${Icon({ name: item.icon })}
-          <span class="nav-link__label">${item.label}</span>
-        </a>
-      </li>
-    `;
-  }
-
+  const active = currentRoute === item.route;
   return `
     <li>
-      <span class="nav-link nav-link--planned" aria-disabled="true">
+      <a class="nav-link${active ? ' nav-link--active' : ''}" href="#${item.route}"${active ? ' aria-current="page"' : ''} aria-label="${item.label}">
         ${Icon({ name: item.icon })}
         <span class="nav-link__label">${item.label}</span>
-        <span class="nav-link__status">Later</span>
-      </span>
+        ${item.route === ROUTES.dashboard ? '' : '<span class="nav-link__status">Later</span>'}
+      </a>
     </li>
   `;
 }

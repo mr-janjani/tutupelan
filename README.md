@@ -19,7 +19,7 @@ The application is designed primarily for students and independent English learn
 
 It prioritizes learning and continuous improvement rather than simply producing a test score.
 
-**Project status:** Phase 1 application shell and static visual previews are in progress. Learning and examination functionality is not implemented yet.
+**Project status:** The responsive application shell, dashboard, and Phase 2 navigation UI are in place. All six learner destinations are accessible; unfinished features are clearly marked. Learning and examination functionality is not implemented yet.
 
 ## Planned Features
 
@@ -166,7 +166,7 @@ Vite will provide a local development URL, typically:
 http://localhost:5173/
 ```
 
-The static examination interface preview is available from the development-only link in the sidebar. It is not included in production learner navigation.
+The static examination interface preview is available from the development-only link in the sidebar. The application also blocks its route in production and returns to the Dashboard.
 
 ### 4. Build for production
 

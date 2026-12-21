@@ -1,13 +1,8 @@
 import { Header } from '../components/Header.js';
 import { Sidebar } from '../components/Sidebar.js';
-import { DashboardPage } from '../pages/Dashboard.js';
-import { ExamPreviewPage } from '../pages/ExamPreview.js';
+import { createRouter } from '../router/Router.js';
 
 const isDevelopment = import.meta.env.DEV;
-
-function getRoute() {
-  return window.location.hash.replace(/^#/, '') || '/dashboard';
-}
 
 export function createApp(rootElement) {
   const menuQuery = window.matchMedia('(max-width: 48rem)');
@@ -30,26 +25,24 @@ export function createApp(rootElement) {
     );
   }
 
-  function render() {
-    const showExamPreview = isDevelopment && getRoute() === '/exam-preview';
+  function render(route) {
+    document.title = route.documentTitle;
 
-    if (showExamPreview) {
-      document.title = 'Examination Preview | TOEFL ITP Learning & Simulation';
-      rootElement.innerHTML = ExamPreviewPage();
+    if (route.standalone) {
+      rootElement.innerHTML = route.renderPage();
       return;
     }
 
-    document.title = 'Dashboard | TOEFL ITP Learning & Simulation';
     rootElement.innerHTML = `
       <div class="app-layout">
-        ${Sidebar({ currentRoute: 'dashboard', showExamPreview: isDevelopment })}
+        ${Sidebar({ currentRoute: route.path, showExamPreview: isDevelopment })}
         <div class="app-main">
           ${Header({
-            title: 'Dashboard',
-            description: 'A little progress, one step at a time',
+            title: route.title,
+            description: route.description,
           })}
           <main class="app-content" id="main-content">
-            ${DashboardPage()}
+            ${route.renderPage()}
           </main>
         </div>
         <button class="sidebar-backdrop" type="button" data-sidebar-close tabindex="-1" aria-label="Close navigation"></button>
@@ -92,7 +85,7 @@ export function createApp(rootElement) {
       return;
     }
 
-    if (event.target.closest('.sidebar-navigation a, .developer-link')) {
+    if (event.target.closest('.app-sidebar a')) {
       closeSidebar();
       return;
     }
@@ -126,8 +119,7 @@ export function createApp(rootElement) {
   }
 
   rootElement.addEventListener('click', handleClick);
-  window.addEventListener('hashchange', render);
   window.addEventListener('keydown', handleKeydown);
   menuQuery.addEventListener('change', handleBreakpointChange);
-  render();
+  createRouter({ onRouteChange: render, isDevelopment });
 }
