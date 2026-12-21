@@ -7,6 +7,7 @@ export default [
       sourceType: 'module',
       globals: {
         document: 'readonly',
+        window: 'readonly',
       },
     },
     rules: {

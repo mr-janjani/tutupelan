@@ -1,0 +1,142 @@
+#app {
+  min-height: 100vh;
+}
+
+.app-layout {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+.app-main {
+  min-width: 0;
+  max-width: var(--content-max-width);
+}
+
+.app-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  min-height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-4) clamp(1.5rem, 3vw, 3rem);
+  border-bottom: 1px solid var(--color-border);
+  background: rgb(247 249 252 / 94%);
+  backdrop-filter: blur(1rem);
+}
+
+.app-header__title {
+  min-width: 0;
+}
+
+.app-header__title h1 {
+  margin: 0;
+  color: var(--color-navy);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.app-content {
+  width: 100%;
+  padding: var(--space-8) clamp(1.5rem, 3vw, 3rem) var(--space-16);
+}
+
+.sidebar-backdrop,
+.mobile-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  .app-layout {
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+  }
+
+  .app-header {
+    padding-inline: var(--space-6);
+  }
+
+  .app-content {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (max-width: 48rem) {
+  .app-layout {
+    display: block;
+  }
+
+  .app-header {
+    position: relative;
+    min-height: 4.75rem;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .app-header__title {
+    flex: 1;
+  }
+
+  .app-header__title h1 {
+    font-size: var(--font-size-lg);
+  }
+
+  .app-header__title .eyebrow {
+    display: none;
+  }
+
+  .app-content {
+    padding: var(--space-5) var(--space-4) var(--space-10);
+  }
+
+  .mobile-menu-toggle {
+    display: inline-grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    z-index: 30;
+    top: 4.75rem;
+    bottom: 0;
+    left: 0;
+    width: min(20rem, calc(100vw - 3.5rem));
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .sidebar-open .app-sidebar {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    visibility: hidden;
+    border: 0;
+    background: rgb(19 34 54 / 38%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 180ms ease,
+      visibility 180ms ease;
+  }
+
+  .sidebar-open .sidebar-backdrop {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
